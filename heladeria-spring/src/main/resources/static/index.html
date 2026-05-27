@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Besitos de Nuez POS</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="brand">
+        <div class="brand-mark">BN</div>
+        <div>
+            <h1>Besitos de Nuez</h1>
+            <p>Punto de venta</p>
+        </div>
+    </div>
+    <nav class="tabs">
+        <button class="tab active" data-view="venta">Venta</button>
+        <button class="tab" data-view="tickets">Tickets</button>
+    </nav>
+</header>
+
+<main>
+    <section id="venta" class="view active">
+        <section id="saleLogin" class="login-layout">
+            <aside class="sale-panel login-panel">
+                <h2>Sesion</h2>
+                <label>Cajero</label>
+                <select id="employeeSelect"></select>
+                <label>Password del cajero</label>
+                <input id="employeePassword" type="password" placeholder="ID del empleado">
+                <label>Cliente</label>
+                <input id="customerName" type="text" placeholder="Nombre del cliente">
+                <button id="startSale">Iniciar venta</button>
+                <div id="saleStatus" class="status">Selecciona cajero y cliente.</div>
+            </aside>
+        </section>
+
+        <section id="saleWorkbench" class="workbench hidden">
+            <aside class="sale-panel">
+                <div class="sale-summary">
+                    <span id="activeCashier">Cajero:</span>
+                    <span id="activeCustomer">Cliente:</span>
+                </div>
+                <div id="workStatus" class="status"></div>
+                <h2>Carrito</h2>
+                <div id="cartList" class="cart-list"></div>
+                <label>Comentarios generales</label>
+                <textarea id="generalComments" rows="3"></textarea>
+                <div class="total-line">
+                    <span>Total</span>
+                    <strong id="cartTotal">$0.00</strong>
+                </div>
+                <div class="payment-grid">
+                    <button id="payCash">Efectivo</button>
+                    <button id="payCard">Tarjeta</button>
+                </div>
+            </aside>
+
+            <section class="menu-panel">
+                <div class="panel-heading">
+                    <h2>Menu</h2>
+                    <button id="newOrder" class="secondary">Nueva orden</button>
+                </div>
+                <div id="menuGrid" class="menu-grid"></div>
+            </section>
+        </section>
+    </section>
+
+    <section id="tickets" class="view">
+        <section class="tickets-layout">
+            <div class="ticket-shell">
+                <div id="ticketPaper" class="ticket-paper">No hay ticket seleccionado.</div>
+                <div class="ticket-actions">
+                    <button id="prevTicket">Anterior</button>
+                    <span id="ticketCounter">0 de 0</span>
+                    <button id="nextTicket">Siguiente</button>
+                </div>
+            </div>
+        </section>
+    </section>
+</main>
+
+<dialog id="customDialog">
+    <form method="dialog" class="custom-form">
+        <h2>Personalizar sundae</h2>
+        <label>Syrup</label>
+        <select id="customSyrup"></select>
+        <label>Crema batida</label>
+        <select id="customWhipped"></select>
+        <label>Mezclable</label>
+        <select id="customMixeable"></select>
+        <label>Salsa</label>
+        <select id="customSauce"></select>
+        <label>Topping solido</label>
+        <select id="customPlaceable"></select>
+        <label>Topping liquido</label>
+        <select id="customPourable"></select>
+        <menu>
+            <button value="cancel" class="secondary">Cancelar</button>
+            <button id="confirmCustom" value="default">Agregar</button>
+        </menu>
+    </form>
+</dialog>
+
+<dialog id="cashDialog">
+    <form method="dialog" class="custom-form">
+        <h2>Pago en efectivo</h2>
+        <label>Efectivo recibido</label>
+        <input id="cashReceived" type="number" min="0" step="0.01">
+        <menu>
+            <button value="cancel" class="secondary">Cancelar</button>
+            <button id="confirmCash" value="default">Cobrar</button>
+        </menu>
+    </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
