@@ -56,7 +56,7 @@ La pantalla `Venta` hace lo mismo que el flujo principal de Tkinter:
 
 La pantalla `Tickets` consulta tickets guardados y permite borrarlos usando el ID del gerente, igual que el Python.
 
-La pantalla `CRUD` permite consultar en JSON las tablas principales. Tambien existen endpoints REST en `/api/crud/...` para crear, actualizar y eliminar.
+La pantalla `CRUD` permite hacer altas, bajas, cambios y consultas desde la interfaz web para tiendas, clientes, empleados y productos. Tambien existen endpoints REST en `/api/crud/...` para crear, consultar, actualizar y eliminar registros de las tablas principales.
 
 ## Endpoints principales
 

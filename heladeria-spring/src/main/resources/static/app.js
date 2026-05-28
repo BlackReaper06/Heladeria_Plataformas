@@ -14,15 +14,63 @@ const state = {
         pourableTopping: []
     },
     tickets: [],
-    ticketIndex: 0
+    ticketIndex: 0,
+    crudEntity: "stores",
+    crudRows: []
 };
 
 const $ = (id) => document.getElementById(id);
 const money = (value) => `$${Number(value || 0).toFixed(2)}`;
+const CRUD_CONFIG = {
+    stores: {
+        label: "Tiendas",
+        endpoint: "/api/crud/stores",
+        id: "storeId",
+        fields: [
+            {name: "storeId", label: "ID tienda", type: "number"},
+            {name: "storeName", label: "Nombre"},
+            {name: "postalCode", label: "Codigo postal"},
+            {name: "city", label: "Ciudad"},
+            {name: "address", label: "Direccion"}
+        ]
+    },
+    customers: {
+        label: "Clientes",
+        endpoint: "/api/crud/customers",
+        id: "customerId",
+        fields: [
+            {name: "customerId", label: "ID cliente", type: "number"},
+            {name: "name", label: "Nombre"}
+        ]
+    },
+    employees: {
+        label: "Empleados",
+        endpoint: "/api/crud/employees",
+        id: "employeeId",
+        fields: [
+            {name: "employeeId", label: "ID empleado", type: "number"},
+            {name: "name", label: "Nombre"},
+            {name: "jobPosition", label: "Puesto"},
+            {name: "storeId", label: "ID tienda", type: "number"}
+        ]
+    },
+    "menu-items": {
+        label: "Productos",
+        endpoint: "/api/crud/menu-items",
+        id: "menuItemId",
+        fields: [
+            {name: "menuItemId", label: "ID producto", type: "number"},
+            {name: "name", label: "Nombre"},
+            {name: "price", label: "Precio", type: "number", step: "0.01"},
+            {name: "description", label: "Descripcion"}
+        ]
+    }
+};
 
 document.addEventListener("DOMContentLoaded", async () => {
     bindTabs();
     bindActions();
+    initCrud();
     const boot = await Promise.allSettled([loadEmployees(), loadMenu(), loadSundaeOptions(), loadTickets()]);
     const failed = boot.find((result) => result.status === "rejected");
     if (failed) {
@@ -42,6 +90,9 @@ function bindTabs() {
             if (button.dataset.view === "tickets") {
                 loadTickets();
             }
+            if (button.dataset.view === "crud") {
+                loadCrudRows();
+            }
         });
     });
 }
@@ -55,6 +106,175 @@ function bindActions() {
     $("nextTicket").addEventListener("click", () => moveTicket(1));
     $("confirmCustom").addEventListener("click", addCustomFromDialog);
     $("confirmCash").addEventListener("click", () => submitSale("CASH"));
+    $("crudEntity").addEventListener("change", changeCrudEntity);
+    $("crudRefresh").addEventListener("click", loadCrudRows);
+    $("crudCreate").addEventListener("click", () => saveCrud("POST"));
+    $("crudUpdate").addEventListener("click", () => saveCrud("PUT"));
+    $("crudClear").addEventListener("click", clearCrudForm);
+}
+
+function initCrud() {
+    $("crudEntity").innerHTML = Object.entries(CRUD_CONFIG).map(([key, config]) =>
+        `<option value="${key}">${config.label}</option>`
+    ).join("");
+    renderCrudForm();
+    renderCrudTable();
+}
+
+function changeCrudEntity() {
+    state.crudEntity = $("crudEntity").value;
+    state.crudRows = [];
+    clearCrudForm(false);
+    renderCrudForm();
+    renderCrudTable();
+    loadCrudRows();
+}
+
+async function loadCrudRows() {
+    const config = currentCrudConfig();
+    try {
+        showCrudStatus(`Consultando ${config.label.toLowerCase()}...`);
+        state.crudRows = await api(config.endpoint);
+        renderCrudTable();
+        showCrudStatus(`Consulta lista: ${state.crudRows.length} registro(s).`);
+    } catch (error) {
+        state.crudRows = [];
+        renderCrudTable();
+        showCrudStatus(error.message, true);
+    }
+}
+
+async function saveCrud(method) {
+    const config = currentCrudConfig();
+    const payload = readCrudPayload(config);
+    const id = payload[config.id];
+    if (!id) {
+        showCrudStatus("El ID es obligatorio para altas y cambios.", true);
+        return;
+    }
+
+    const update = method === "PUT";
+    try {
+        await api(update ? `${config.endpoint}/${id}` : config.endpoint, {
+            method,
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(payload)
+        });
+        await loadCrudRows();
+        showCrudStatus(update ? "Cambio guardado correctamente." : "Alta guardada correctamente.");
+        refreshCatalogsAfterCrud();
+    } catch (error) {
+        showCrudStatus(error.message, true);
+    }
+}
+
+async function deleteCrud(id) {
+    const config = currentCrudConfig();
+    if (!confirm(`Eliminar registro ${id} de ${config.label}?`)) {
+        return;
+    }
+    try {
+        await api(`${config.endpoint}/${id}`, {method: "DELETE"});
+        clearCrudForm(false);
+        await loadCrudRows();
+        showCrudStatus("Baja realizada correctamente.");
+        refreshCatalogsAfterCrud();
+    } catch (error) {
+        showCrudStatus(error.message, true);
+    }
+}
+
+function renderCrudForm() {
+    const config = currentCrudConfig();
+    $("crudForm").innerHTML = config.fields.map((field) => `
+        <label for="crud_${field.name}">${field.label}</label>
+        <input id="crud_${field.name}" data-crud-field="${field.name}" type="${field.type || "text"}" step="${field.step || "1"}">
+    `).join("");
+}
+
+function renderCrudTable() {
+    const config = currentCrudConfig();
+    $("crudHead").innerHTML = `
+        <tr>
+            ${config.fields.map((field) => `<th>${field.label}</th>`).join("")}
+            <th>Acciones</th>
+        </tr>
+    `;
+    $("crudBody").innerHTML = state.crudRows.length ? state.crudRows.map((row) => `
+        <tr>
+            ${config.fields.map((field) => `<td>${escapeHtml(row[field.name])}</td>`).join("")}
+            <td>
+                <div class="row-actions">
+                    <button class="secondary" data-crud-edit="${row[config.id]}">Editar</button>
+                    <button class="danger-button" data-crud-delete="${row[config.id]}">Eliminar</button>
+                </div>
+            </td>
+        </tr>
+    `).join("") : `
+        <tr>
+            <td colspan="${config.fields.length + 1}">Sin registros para mostrar.</td>
+        </tr>
+    `;
+
+    document.querySelectorAll("[data-crud-edit]").forEach((button) => {
+        button.addEventListener("click", () => editCrud(button.dataset.crudEdit));
+    });
+    document.querySelectorAll("[data-crud-delete]").forEach((button) => {
+        button.addEventListener("click", () => deleteCrud(button.dataset.crudDelete));
+    });
+}
+
+function editCrud(id) {
+    const config = currentCrudConfig();
+    const row = state.crudRows.find((item) => String(item[config.id]) === String(id));
+    if (!row) {
+        return;
+    }
+    config.fields.forEach((field) => {
+        $(`crud_${field.name}`).value = row[field.name] ?? "";
+    });
+    showCrudStatus(`Registro ${id} listo para cambio.`);
+}
+
+function clearCrudForm(showMessage = true) {
+    document.querySelectorAll("[data-crud-field]").forEach((input) => {
+        input.value = "";
+    });
+    if (showMessage) {
+        showCrudStatus("Formulario limpio.");
+    }
+}
+
+function readCrudPayload(config) {
+    const payload = {};
+    config.fields.forEach((field) => {
+        const input = $(`crud_${field.name}`);
+        const value = input.value.trim();
+        if (field.type === "number") {
+            payload[field.name] = value === "" ? null : Number(value);
+        } else {
+            payload[field.name] = value === "" ? null : value;
+        }
+    });
+    return payload;
+}
+
+function currentCrudConfig() {
+    return CRUD_CONFIG[state.crudEntity];
+}
+
+function showCrudStatus(message, error = false) {
+    $("crudStatus").textContent = message;
+    $("crudStatus").classList.toggle("error", error);
+}
+
+function refreshCatalogsAfterCrud() {
+    if (state.crudEntity === "employees") {
+        loadEmployees().catch(() => {});
+    }
+    if (state.crudEntity === "menu-items") {
+        loadMenu().catch(() => {});
+    }
 }
 
 async function loadEmployees() {

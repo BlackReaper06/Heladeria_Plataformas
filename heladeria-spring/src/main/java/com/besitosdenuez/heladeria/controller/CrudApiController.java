@@ -171,6 +171,18 @@ public class CrudApiController {
         return cashPayments.save(cashPayment);
     }
 
+    @PutMapping("/cash/{id}")
+    public CashPayment updateCash(@PathVariable Long id, @RequestBody CashPayment cashPayment) {
+        require(cashPayments.existsById(id), "No existe el pago en efectivo " + id);
+        cashPayment.setPaymentId(id);
+        return cashPayments.save(cashPayment);
+    }
+
+    @DeleteMapping("/cash/{id}")
+    public void deleteCash(@PathVariable Long id) {
+        cashPayments.deleteById(id);
+    }
+
     @GetMapping("/cards")
     public List<CardPayment> cards() {
         return cardPayments.findAll();
@@ -179,6 +191,18 @@ public class CrudApiController {
     @PostMapping("/cards")
     public CardPayment createCard(@RequestBody CardPayment cardPayment) {
         return cardPayments.save(cardPayment);
+    }
+
+    @PutMapping("/cards/{id}")
+    public CardPayment updateCard(@PathVariable Long id, @RequestBody CardPayment cardPayment) {
+        require(cardPayments.existsById(id), "No existe el pago con tarjeta " + id);
+        cardPayment.setPaymentId(id);
+        return cardPayments.save(cardPayment);
+    }
+
+    @DeleteMapping("/cards/{id}")
+    public void deleteCard(@PathVariable Long id) {
+        cardPayments.deleteById(id);
     }
 
     @GetMapping("/menu-items")

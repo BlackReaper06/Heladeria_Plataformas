@@ -18,6 +18,7 @@
     <nav class="tabs">
         <button class="tab active" data-view="venta">Venta</button>
         <button class="tab" data-view="tickets">Tickets</button>
+        <button class="tab" data-view="crud">CRUD</button>
     </nav>
 </header>
 
@@ -78,6 +79,36 @@
                     <button id="nextTicket">Siguiente</button>
                 </div>
             </div>
+        </section>
+    </section>
+
+    <section id="crud" class="view">
+        <section class="crud-layout">
+            <aside class="sale-panel crud-form-panel">
+                <h2>Base de datos</h2>
+                <label>Tabla</label>
+                <select id="crudEntity"></select>
+                <div id="crudForm" class="crud-form"></div>
+                <div class="crud-actions">
+                    <button id="crudCreate">Alta</button>
+                    <button id="crudUpdate" class="secondary">Cambio</button>
+                    <button id="crudClear" class="secondary" type="button">Limpiar</button>
+                </div>
+                <div id="crudStatus" class="status">Selecciona una tabla para consultar.</div>
+            </aside>
+
+            <section class="menu-panel crud-table-panel">
+                <div class="panel-heading">
+                    <h2>Consultas</h2>
+                    <button id="crudRefresh" class="secondary">Actualizar</button>
+                </div>
+                <div class="table-wrap">
+                    <table class="crud-table">
+                        <thead id="crudHead"></thead>
+                        <tbody id="crudBody"></tbody>
+                    </table>
+                </div>
+            </section>
         </section>
     </section>
 </main>

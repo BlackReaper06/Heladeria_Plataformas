@@ -162,6 +162,13 @@ main {
     align-items: start;
 }
 
+.crud-layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
 .sale-panel,
 .menu-panel,
 .delete-panel {
@@ -285,6 +292,65 @@ h2 {
     gap: 8px;
 }
 
+.crud-form {
+    display: grid;
+    gap: 2px;
+}
+
+.crud-actions,
+.row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.crud-actions button {
+    flex: 1 1 100px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+.crud-table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+}
+
+.crud-table th,
+.crud-table td {
+    border-bottom: 1px solid var(--line);
+    padding: 10px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.crud-table th {
+    color: var(--muted);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+}
+
+.crud-table tr:hover td {
+    background: #fbfdff;
+}
+
+.row-actions {
+    margin-top: 0;
+}
+
+.row-actions button {
+    min-height: 32px;
+    padding: 0 10px;
+}
+
+.danger-button {
+    background: var(--danger);
+}
+
 .tickets-layout {
     display: grid;
     place-items: start center;
@@ -332,6 +398,7 @@ dialog::backdrop {
 @media (max-width: 880px) {
     .topbar,
     .workbench,
+    .crud-layout,
     .tickets-layout {
         grid-template-columns: 1fr;
     }
